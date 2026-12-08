@@ -1,0 +1,31 @@
+{
+  "name": "node-red-contrib-meta-muse",
+  "version": "0.1.0",
+  "description": "Nós Node-RED e painel lateral para o Gateway Agêntico Local IoT com Meta Muse",
+  "keywords": [
+    "node-red",
+    "meta-muse",
+    "iot",
+    "mqtt",
+    "lorawan",
+    "chirpstack"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "muse-hub-config": "nodes/muse-hub-config.js",
+      "muse-device": "nodes/muse-device.js"
+    }
+  },
+  "dependencies": {
+    "mqtt": "^5.0.0",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,66 @@
+<script type="text/javascript">
+  RED.nodes.registerType("muse-device", {
+    category: "Meta Muse",
+    color: "#7B68EE",
+    defaults: {
+      name: { value: "" },
+      hub: { value: "", type: "muse-hub-config", required: true },
+      device: { value: "", required: true },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-microchip",
+    label: function () {
+      return this.name || this.device || "muse-device";
+    },
+    oneditprepare: function () {
+      var currentDevice = this.device;
+      var $select = $("#node-input-device");
+      $.getJSON("muse/devices")
+        .done(function (devices) {
+          $select.empty();
+          $select.append('<option value="">-- Selecione um dispositivo --</option>');
+          (devices || []).forEach(function (d) {
+            var label = d.name + " (" + d.id + ")";
+            var opt = $("<option></option>").attr("value", d.id).text(label);
+            if (d.id === currentDevice) opt.prop("selected", true);
+            $select.append(opt);
+          });
+          if (currentDevice && !$select.find('option[value="' + currentDevice + '"]').length) {
+            $select.append(
+              $("<option></option>").attr("value", currentDevice).text(currentDevice).prop("selected", true)
+            );
+          }
+        })
+        .fail(function () {
+          if (currentDevice) {
+            $select.html('<option value="' + currentDevice + '">' + currentDevice + "</option>");
+          }
+        });
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="muse-device">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Nome</label>
+    <input type="text" id="node-input-name" placeholder="Opcional">
+  </div>
+  <div class="form-row">
+    <label for="node-input-hub"><i class="fa fa-server"></i> Hub Muse</label>
+    <input type="text" id="node-input-hub">
+  </div>
+  <div class="form-row">
+    <label for="node-input-device"><i class="fa fa-microchip"></i> Dispositivo</label>
+    <select id="node-input-device" style="width:70%;"></select>
+  </div>
+</script>
+
+<script type="text/html" data-help-name="muse-device">
+  <p>Representa um dispositivo cadastrado no <strong>Meta Muse Hub</strong>.</p>
+  <ul>
+    <li><strong>Saída (<code>topic: "telemetry"</code>):</strong> emite leituras semânticas em <code>msg.payload</code>.</li>
+    <li><strong>Saída (<code>topic: "command"</code>):</strong> emite histórico de comandos enviados pelo Muse, editor ou fluxo.</li>
+    <li><strong>Entrada:</strong> envie <code>"on"</code>, <code>"off"</code>, booleano ou <code>{ action, value }</code> para atuar; envie <code>msg.alarm = "texto"</code> para notificar o Muse.</li>
+  </ul>
+</script>

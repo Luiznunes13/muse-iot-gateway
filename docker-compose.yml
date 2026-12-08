@@ -1,0 +1,63 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: muse-mosquitto
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+  simulators:
+    image: python:3.12-slim
+    container_name: muse-simulators
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    working_dir: /app
+    volumes:
+      - ./simulators:/app
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      CHIRPSTACK_APP_ID: ${CHIRPSTACK_APP_ID:-demo-app}
+      PUBLISH_INTERVAL: 5
+    command: sh -c "pip install --no-cache-dir -q paho-mqtt==2.1.0 && python -u virtual_devices.py"
+
+  node-red:
+    build:
+      context: .
+      dockerfile: node-red/Dockerfile
+    container_name: muse-node-red
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    ports:
+      - "${NODE_RED_PORT:-1880}:1880"
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - node-red-data:/data
+
+  muse-sdk-bridge:
+    build:
+      context: ./muse-sdk-bridge
+    container_name: muse-sdk-bridge
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    env_file:
+      - .env
+    environment:
+      MUSEGADGET_STATE_DIR: /data/musegadget
+    ports:
+      - "${BRIDGE_PORT:-8765}:8765"
+    volumes:
+      - muse-sdk-data:/data/musegadget
+    # Para pareamento BLE em host Linux (Passo 3), habilite network_mode: host e /var/run/dbus
+
+volumes:
+  mosquitto-data:
+  node-red-data:
+  muse-sdk-data:

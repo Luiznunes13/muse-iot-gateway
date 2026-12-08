@@ -1,0 +1,2 @@
+aiohttp>=3.9,<4.0
+musegadget @ git+https://github.com/facebookincubator/muse-gadget-sdk.git#subdirectory=linux
